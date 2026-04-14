@@ -52,28 +52,21 @@ export default function Home() {
   const [option, setOption] = useState("about");
   const [gallery, setGallery] = useState<{ images: string[]; index: number } | null>(null);
   const [loading, setLoading] = useState(false);
-  const [loadingText, setLoadingText] = useState("");
+  const [pendingOption, setPendingOption] = useState<string | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-
-  const loadingMessages = [
-    "Cargando archivos del sistema...",
-    "Inicializando componentes...",
-    "Conectando con el servidor...",
-    "Preparando interfaz...",
-    "Cargando recursos...",
-  ];
 
   const changeSection = (newOption: string) => {
     if (newOption === option) return;
+    setPendingOption(newOption);
     setLoading(true);
-    setLoadingText(loadingMessages[Math.floor(Math.random() * loadingMessages.length)]);
     setTimeout(() => {
       setOption(newOption);
       setLoading(false);
+      setPendingOption(null);
       setTimeout(() => {
         contentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 50);
-    }, 800);
+    }, 600);
   };
 
   const openGallery = (images: string[], index: number) => {
@@ -94,23 +87,7 @@ export default function Home() {
 
   return (
     <main className="text-xl">
-      {/* Pantalla de carga estilo Windows XP */}
-      {loading && (
-        <div className="fixed inset-0 bg-[#008081] z-50 flex items-center justify-center">
-          <div className={`${pixelify.className} bg-[#c0c0c0] border-2 border-black p-4 min-w-[300px]`}>
-            <div className="bg-[#000181] text-white px-2 py-1 text-sm mb-2">
-              Por favor espere...
-            </div>
-            <div className="bg-white border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white p-2 mb-2">
-              <p className="text-sm">{loadingText}</p>
-            </div>
-            <div className="h-4 bg-white border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white overflow-hidden">
-              <div className="h-full bg-[#000181] animate-pulse w-full"></div>
-            </div>
-          </div>
-        </div>
-      )}
-
+      
       {/* Modal Visor de Imágenes estilo Windows XP */}
       {gallery && (
         <div
@@ -232,8 +209,80 @@ export default function Home() {
         </div>
       </div>
       <div ref={contentRef} className={`${pixelify.className}`}>
+        {/* SKELETONS */}
+        {loading && pendingOption === "about" && (
+          <div className="p-4 animate-pulse">
+            <div className="border-2 border-black mb-4">
+              <div className="bg-[#000181] h-8"></div>
+              <div className="bg-[#c0c0c0] p-4 border-2 border-t-white border-l-white">
+                <div className="h-8 bg-[#808080]/30 w-3/4 mb-2"></div>
+                <div className="h-6 bg-[#808080]/30 w-1/2 mb-2"></div>
+                <div className="flex gap-4 mt-2">
+                  <div className="h-4 bg-[#808080]/30 w-20"></div>
+                  <div className="h-4 bg-[#808080]/30 w-20"></div>
+                  <div className="h-4 bg-[#808080]/30 w-20"></div>
+                </div>
+              </div>
+            </div>
+            <div className="border-2 border-black">
+              <div className="bg-[#008081] h-8"></div>
+              <div className="bg-[#c0c0c0] p-4 border-2 border-t-white border-l-white">
+                <div className="h-4 bg-[#808080]/30 w-full mb-2"></div>
+                <div className="h-4 bg-[#808080]/30 w-full mb-2"></div>
+                <div className="h-4 bg-[#808080]/30 w-3/4"></div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {loading && pendingOption === "experience" && (
+          <div className="p-4 animate-pulse">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="border-2 border-black mb-4">
+                <div className={`${i === 0 ? "bg-[#000181]" : i === 1 ? "bg-[#008081]" : "bg-[#fa5252]"} h-8`}></div>
+                <div className="bg-[#c0c0c0] p-4 border-2 border-t-white border-l-white">
+                  <div className="h-5 bg-[#808080]/30 w-1/3 mb-3"></div>
+                  <div className="space-y-2">
+                    <div className="h-4 bg-[#808080]/30 w-full"></div>
+                    <div className="h-4 bg-[#808080]/30 w-5/6"></div>
+                    <div className="h-4 bg-[#808080]/30 w-4/5"></div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {loading && pendingOption === "projects" && (
+          <div className="p-4 space-y-4 animate-pulse">
+            {[0, 1].map((i) => (
+              <div key={i} className="border-2 border-black">
+                <div className={`${i === 0 ? "bg-[#fa5252]" : "bg-[#008081]"} h-8`}></div>
+                <div className="bg-[#c0c0c0] p-4 border-2 border-t-white border-l-white">
+                  <div className="flex gap-3 mb-3">
+                    <div className="w-[200px] h-[113px] bg-[#808080]/30"></div>
+                    <div className="w-[200px] h-[113px] bg-[#808080]/30"></div>
+                  </div>
+                  <div className="h-5 bg-[#808080]/30 w-full mb-2"></div>
+                  <div className="h-5 bg-[#808080]/30 w-3/4 mb-3"></div>
+                  <div className="space-y-2 mb-3">
+                    <div className="h-4 bg-[#808080]/30 w-5/6"></div>
+                    <div className="h-4 bg-[#808080]/30 w-4/5"></div>
+                    <div className="h-4 bg-[#808080]/30 w-3/4"></div>
+                  </div>
+                  <div className="flex gap-2">
+                    <div className="h-6 bg-[#000181]/50 w-16"></div>
+                    <div className="h-6 bg-[#000181]/50 w-20"></div>
+                    <div className="h-6 bg-[#000181]/50 w-16"></div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
         {/* SOBRE MÍ */}
-        {option === "about" && (
+        {!loading && option === "about" && (
           <div className="p-4">
             <div className="border-2 border-black mb-4">
               <div className="bg-[#000181] text-white px-2 py-1 text-xl">
@@ -277,7 +326,7 @@ export default function Home() {
         )}
 
         {/* EXPERIENCIA */}
-        {option === "experience" && (
+        {!loading && option === "experience" && (
           <div className="p-4">
             <div className="border-2 border-black mb-4">
               <div className="bg-[#000181] text-white px-2 py-1 text-xl flex justify-between">
@@ -327,7 +376,7 @@ export default function Home() {
         )}
 
         {/* PROYECTOS */}
-        {option === "projects" && (
+        {!loading && option === "projects" && (
           <div className="p-4 space-y-4">
             {/* Servicios STIC - Llantera */}
             <div className="border-2 border-black">
@@ -340,11 +389,11 @@ export default function Home() {
               </div>
               <div className="bg-[#c0c0c0] p-4 border-2 border-t-white border-l-white">
                 <div className="flex gap-3 mb-3 flex-wrap">
-                  <div onClick={() => openGallery(["/serviciosstic/laptop-1.png", "/serviciosstic/laptop-2.png"], 0)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 max-w-xs cursor-pointer hover:border-[#000181] transition-colors">
-                    <Image src="/serviciosstic/laptop-1.png" alt="Servicios STIC" width={300} height={169} className="w-full h-auto" />
+                  <div onClick={() => openGallery(["/serviciosstic/laptop-1.jpg", "/serviciosstic/laptop-2.jpg"], 0)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 max-w-xs cursor-pointer hover:border-[#000181] transition-colors">
+                    <Image src="/serviciosstic/laptop-1.jpg" alt="Servicios STIC" width={300} height={169} className="w-full h-auto" />
                   </div>
-                  <div onClick={() => openGallery(["/serviciosstic/laptop-1.png", "/serviciosstic/laptop-2.png"], 1)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 max-w-xs cursor-pointer hover:border-[#000181] transition-colors">
-                    <Image src="/serviciosstic/laptop-2.png" alt="Servicios STIC 2" width={300} height={169} className="w-full h-auto" />
+                  <div onClick={() => openGallery(["/serviciosstic/laptop-1.jpg", "/serviciosstic/laptop-2.jpg"], 1)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 max-w-xs cursor-pointer hover:border-[#000181] transition-colors">
+                    <Image src="/serviciosstic/laptop-2.jpg" alt="Servicios STIC 2" width={300} height={169} className="w-full h-auto" />
                   </div>
                 </div>
                 <p className="text-lg mb-2">
@@ -387,11 +436,11 @@ export default function Home() {
                   <div>
                     <p className="text-xs text-center mb-1 text-[#000181]">Landing</p>
                     <div className="flex gap-2">
-                      <div onClick={() => openGallery(["/lekbot/mobile-1.png", "/lekbot/mobille-2.png", "/lekbotapp/mobile-1.png", "/lekbotapp/mobile-2.png"], 0)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 w-20 cursor-pointer hover:border-[#000181]">
-                        <Image src="/lekbot/mobile-1.png" alt="LekBot Landing" width={80} height={160} className="w-full h-auto" />
+                      <div onClick={() => openGallery(["/lekbot/mobile-1.jpg", "/lekbot/mobille-2.jpg", "/lekbotapp/mobile-1.jpg", "/lekbotapp/mobile-2.jpg"], 0)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 w-20 cursor-pointer hover:border-[#000181]">
+                        <Image src="/lekbot/mobile-1.jpg" alt="LekBot Landing" width={80} height={160} className="w-full h-auto" />
                       </div>
-                      <div onClick={() => openGallery(["/lekbot/mobile-1.png", "/lekbot/mobille-2.png", "/lekbotapp/mobile-1.png", "/lekbotapp/mobile-2.png"], 1)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 w-20 cursor-pointer hover:border-[#000181]">
-                        <Image src="/lekbot/mobille-2.png" alt="LekBot Landing 2" width={80} height={160} className="w-full h-auto" />
+                      <div onClick={() => openGallery(["/lekbot/mobile-1.jpg", "/lekbot/mobille-2.jpg", "/lekbotapp/mobile-1.jpg", "/lekbotapp/mobile-2.jpg"], 1)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 w-20 cursor-pointer hover:border-[#000181]">
+                        <Image src="/lekbot/mobille-2.jpg" alt="LekBot Landing 2" width={80} height={160} className="w-full h-auto" />
                       </div>
                     </div>
                   </div>
@@ -399,11 +448,11 @@ export default function Home() {
                   <div>
                     <p className="text-xs text-center mb-1 text-[#008081]">App Programación</p>
                     <div className="flex gap-2">
-                      <div onClick={() => openGallery(["/lekbot/mobile-1.png", "/lekbot/mobille-2.png", "/lekbotapp/mobile-1.png", "/lekbotapp/mobile-2.png"], 2)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 w-20 cursor-pointer hover:border-[#000181]">
-                        <Image src="/lekbotapp/mobile-1.png" alt="LekBot App" width={80} height={160} className="w-full h-auto" />
+                      <div onClick={() => openGallery(["/lekbot/mobile-1.jpg", "/lekbot/mobille-2.jpg", "/lekbotapp/mobile-1.jpg", "/lekbotapp/mobile-2.jpg"], 2)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 w-20 cursor-pointer hover:border-[#000181]">
+                        <Image src="/lekbotapp/mobile-1.jpg" alt="LekBot App" width={80} height={160} className="w-full h-auto" />
                       </div>
-                      <div onClick={() => openGallery(["/lekbot/mobile-1.png", "/lekbot/mobille-2.png", "/lekbotapp/mobile-1.png", "/lekbotapp/mobile-2.png"], 3)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 w-20 cursor-pointer hover:border-[#000181]">
-                        <Image src="/lekbotapp/mobile-2.png" alt="LekBot App 2" width={80} height={160} className="w-full h-auto" />
+                      <div onClick={() => openGallery(["/lekbot/mobile-1.jpg", "/lekbot/mobille-2.jpg", "/lekbotapp/mobile-1.jpg", "/lekbotapp/mobile-2.jpg"], 3)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 w-20 cursor-pointer hover:border-[#000181]">
+                        <Image src="/lekbotapp/mobile-2.jpg" alt="LekBot App 2" width={80} height={160} className="w-full h-auto" />
                       </div>
                     </div>
                   </div>
@@ -447,11 +496,11 @@ export default function Home() {
               </div>
               <div className="bg-[#c0c0c0] p-4 border-2 border-t-white border-l-white">
                 <div className="flex gap-3 mb-3 flex-wrap">
-                  <div onClick={() => openGallery(["/gamerobokids/laptop-1.png", "/gamerobokids/laptop-2.png"], 0)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 max-w-xs cursor-pointer hover:border-[#000181]">
-                    <Image src="/gamerobokids/laptop-1.png" alt="Game Robokids" width={300} height={169} className="w-full h-auto" />
+                  <div onClick={() => openGallery(["/gamerobokids/laptop-1.jpg", "/gamerobokids/laptop-2.jpg"], 0)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 max-w-xs cursor-pointer hover:border-[#000181]">
+                    <Image src="/gamerobokids/laptop-1.jpg" alt="Game Robokids" width={300} height={169} className="w-full h-auto" />
                   </div>
-                  <div onClick={() => openGallery(["/gamerobokids/laptop-1.png", "/gamerobokids/laptop-2.png"], 1)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 max-w-xs cursor-pointer hover:border-[#000181]">
-                    <Image src="/gamerobokids/laptop-2.png" alt="Game Robokids 2" width={300} height={169} className="w-full h-auto" />
+                  <div onClick={() => openGallery(["/gamerobokids/laptop-1.jpg", "/gamerobokids/laptop-2.jpg"], 1)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 max-w-xs cursor-pointer hover:border-[#000181]">
+                    <Image src="/gamerobokids/laptop-2.jpg" alt="Game Robokids 2" width={300} height={169} className="w-full h-auto" />
                   </div>
                 </div>
                 <p className="text-lg mb-2">
@@ -481,11 +530,11 @@ export default function Home() {
               </div>
               <div className="bg-[#c0c0c0] p-4 border-2 border-t-white border-l-white">
                 <div className="flex gap-3 mb-3 flex-wrap">
-                  <div onClick={() => openGallery(["/approbokids/laptop-1.png", "/approbokids/laptop-2.png"], 0)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 max-w-xs cursor-pointer hover:border-[#000181]">
-                    <Image src="/approbokids/laptop-1.png" alt="App Robokids" width={300} height={169} className="w-full h-auto" />
+                  <div onClick={() => openGallery(["/approbokids/laptop-1.jpg", "/approbokids/laptop-2.jpg"], 0)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 max-w-xs cursor-pointer hover:border-[#000181]">
+                    <Image src="/approbokids/laptop-1.jpg" alt="App Robokids" width={300} height={169} className="w-full h-auto" />
                   </div>
-                  <div onClick={() => openGallery(["/approbokids/laptop-1.png", "/approbokids/laptop-2.png"], 1)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 max-w-xs cursor-pointer hover:border-[#000181]">
-                    <Image src="/approbokids/laptop-2.png" alt="App Robokids 2" width={300} height={169} className="w-full h-auto" />
+                  <div onClick={() => openGallery(["/approbokids/laptop-1.jpg", "/approbokids/laptop-2.jpg"], 1)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 max-w-xs cursor-pointer hover:border-[#000181]">
+                    <Image src="/approbokids/laptop-2.jpg" alt="App Robokids 2" width={300} height={169} className="w-full h-auto" />
                   </div>
                 </div>
                 <p className="text-lg mb-2">
@@ -522,8 +571,8 @@ export default function Home() {
               </div>
               <div className="bg-[#c0c0c0] p-4 border-2 border-t-white border-l-white">
                 <div className="flex gap-3 mb-3 flex-wrap">
-                  <div onClick={() => openGallery(["/robokidsweb/laptop-1.png"], 0)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 max-w-xs cursor-pointer hover:border-[#000181]">
-                    <Image src="/robokidsweb/laptop-1.png" alt="Robokids Web" width={300} height={169} className="w-full h-auto" />
+                  <div onClick={() => openGallery(["/robokidsweb/laptop-1.jpg"], 0)} className="border-2 border-t-[#808080] border-l-[#808080] border-b-white border-r-white bg-white p-1 max-w-xs cursor-pointer hover:border-[#000181]">
+                    <Image src="/robokidsweb/laptop-1.jpg" alt="Robokids Web" width={300} height={169} className="w-full h-auto" />
                   </div>
                 </div>
                 <p className="text-lg mb-2">
